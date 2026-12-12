@@ -153,4 +153,9 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 
 **Done:** Implemented split_into_rules, search, and found_rule_ids. All tests pass, index built with 12 rules, ask.py correctly cites FIN-001 and filters out FIN-099, check.py shows 8/8 passed. Test report written.
 
-**Decision:** Waiting for student to run the done checks on the module page, then approval to proceed to Finish.
+## Finish, 2026-12-12T17:25:09Z
+**Student said:** "finish the stage"
+
+**Done:** Staged files (build_index.py, handbook_search.py, guide-docs/). Key check passed - no secrets in staged files. Audit trail complete with all stage entries and timestamps.
+
+**Ready to commit.**

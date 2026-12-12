@@ -1,6 +1,6 @@
 # Guide State
 
-**Current stage:** Code and test run (complete, awaiting student verification)
+**Current stage:** Finish (Deploy phase)
 **Module:** 2 (RAG over the handbook)
 
 ## Stages completed
@@ -10,5 +10,7 @@
 - Code generation plan
 - Code and test run
 
-## Next stage
-Finish (Deploy phase)
+## Finish checklist
+- [ ] Key check on staged files (no secrets)
+- [ ] audit.md complete with all entries
+- [ ] Commit ready
