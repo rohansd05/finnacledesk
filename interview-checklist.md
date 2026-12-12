@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. Module 1: The project is divided into four main parts: the UI for taking user input, the server for handling HTTP requests, the handler for managing the main logic, and the gemini AI agent for communicating with the AI. Each part has its own responsibility, which makes the project easier to understand, test, and maintain. There is no need to use a database when a simple CSV file is enough for handling around 10 users. Similarly, using microservices or React would add unnecessary complexity for such a small project. It is better to start with a simple structure and add more technologies only when they are actually needed.
 2.
 3.
-4.
-5.
+4. Module 1: If Gemini fails due to network issues, rate limits, or an overloaded server, the Tenacity library automatically retries the request up to 3 times. It waits for 1 second before the first retry and 2 seconds before the next one. If the request still fails, it raises a GeminiAPIError, and the handler displays a message to the user saying, "I'm having trouble connecting right now." The check.py file is used to test whether everything is working properly, including the API key and the connection to the Gemini endpoint, before the application is used.
+5. Module 1: The Gemini model only receives the user's message and the system instruction ("You are FinnacleDesk..."). The API key is safely stored in the .env file and is never shared with the model. Similarly, the employee's ID and name are handled by the backend and are not sent to Gemini. For learning and testing purposes, only sample questions are used. This helps maintain employee privacy because Gemini can answer the questions without needing to know the identity or personal details of the person asking them.
 6.
-7.
-8.
+7. Module 1: Each response displays the number of tokens used and the time taken just below the answer (for example, "82 tokens in 0.59 seconds"). LangSmith uses this token information to estimate the API cost. A typical response uses around 40 input tokens and 40 output tokens, which costs only a fraction of a cent.
+8. Module 1: I developed call_gemini() in Module 1 to handle Gemini API calls, retries, and token tracking. The other components were already provided. I followed the G.U.I.D.E. workflow and documented the decisions in guide-docs/, which will move to guide-history/ in the next module. I also chose not to log during retries (Option C) to avoid unnecessary console messages and keep logging under the handler's control.
