@@ -49,4 +49,55 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    start_time = time.time()
+    
+    # Inner function with retry logic
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _call_api():
+        # Create the Gemini client with API key from environment
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        
+        # Create config with system instruction
+        config = types.GenerateContentConfig(system_instruction=system_instruction)
+        
+        # Call Gemini API
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=config
+        )
+        
+        return response
+    
+    try:
+        # Call the API with retries
+        response = _call_api()
+        
+        # Extract reply text (handle None or empty)
+        reply_text = response.text if response.text else ""
+        
+        # Extract token counts from usage_metadata
+        input_tokens = response.usage_metadata.prompt_token_count
+        output_tokens = response.usage_metadata.candidates_token_count
+        total_tokens = response.usage_metadata.total_token_count
+        
+        # Build usage metadata dict
+        usage_metadata = {
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": total_tokens
+        }
+        
+        # Calculate duration
+        duration = time.time() - start_time
+        
+        # Return result
+        return {
+            "reply": reply_text,
+            "usage_metadata": usage_metadata,
+            "duration": duration
+        }
+        
+    except Exception as e:
+        # All retries exhausted - raise GeminiAPIError
+        raise GeminiAPIError("Gemini API unavailable after 3 attempts") from e
