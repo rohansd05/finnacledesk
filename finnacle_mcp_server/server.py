@@ -5,8 +5,10 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import load_dotenv
@@ -34,6 +36,11 @@ class SearchHandbookInput(BaseModel):
     question: str = Field(min_length=1, max_length=500)
 
 
+class GetMyExpenseClaimsInput(BaseModel):
+    """Empty input model: get_my_expense_claims takes no parameters."""
+    pass
+
+
 @mcp.tool()
 def search_handbook(
     question: Annotated[str, Field(min_length=1, max_length=500,
@@ -51,4 +58,47 @@ def search_handbook(
     return json.dumps(handbook_search.search(checked.question), ensure_ascii=False)
 
 
-# Module 3a: add the get_my_expense_claims tool below this line.
+def _read_expense_claims(asker_id: str) -> list[dict]:
+    """Read expense claims CSV and return only the claims for the given employee, sorted by expense_date descending."""
+    claims_path = Path("data/expense_claims.csv")
+    claims = []
+    
+    with claims_path.open("r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["employee_id"] == asker_id:
+                # Convert amount from string to integer
+                row["amount"] = int(row["amount"])
+                claims.append(row)
+    
+    # Sort by expense_date descending (newest first)
+    claims.sort(key=lambda c: c["expense_date"], reverse=True)
+    return claims
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the expense claims of the employee who is asking.
+
+    Takes no input. Returns a JSON array of the asker's expense claims, newest first (sorted by expense_date).
+    
+    Each claim has these fields:
+    - claim_id: string (e.g., "EXP-0033")
+    - employee_id: string (e.g., "E017")
+    - expense_date: string in YYYY-MM-DD format (when the expense occurred)
+    - vendor: string (e.g., "The Bay Leaf")
+    - category: string (e.g., "meal", "local_conveyance", "client_entertainment")
+    - amount: integer (expense amount in rupees)
+    - status: string (e.g., "approved", "pending")
+    - decided_by: string (who approved it, or empty string if pending)
+    - submitted_on: string in YYYY-MM-DD format (when the claim was submitted)
+    
+    Returns an empty array if the employee has no claims.
+    """
+    asker_id = getattr(ctx.request_context.meta, "asker_id", None)
+    if not asker_id:
+        raise ValueError("Missing asker_id in request metadata")
+    
+    logger.info("get_my_expense_claims called by %s", asker_id)
+    claims = _read_expense_claims(asker_id)
+    return json.dumps(claims, ensure_ascii=False)
